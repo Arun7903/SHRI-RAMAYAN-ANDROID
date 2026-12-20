@@ -31,6 +31,20 @@ jobs:
           gradle-version: '8.9'
       - name: Extract project source
         run: unzip -o Shri_Ramayan_Android_v1.5_3D_Book_Fold_Source.zip
+      - name: Apply expanded Hindi Ramayana stories
+        run: |
+          APP_SRC="Shri_Ramayan_Android/app/src/main/java/com/divya/shri_ramayan"
+          cp overrides/HindiStories.kt "$APP_SRC/HindiStories.kt"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Shri_Ramayan_Android/app/src/main/java/com/divya/shri_ramayan/MainActivity.kt")
+          s = p.read_text()
+          old = "val body = if(english) episode.bodyEn else episode.bodyHi"
+          new = "val body = if(english) episode.bodyEn else detailedHindiStory(episode.id, episode.bodyHi)"
+          if old not in s:
+              raise SystemExit("Could not find EpisodeScreen story selection line")
+          p.write_text(s.replace(old, new, 1))
+          PY
       - name: Verify project source
         run: test -f Shri_Ramayan_Android/settings.gradle.kts
       - name: Build debug APK
