@@ -27,7 +27,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Check project source
+      - name: Extract project source
+        run: unzip -o Shri_Ramayan_Android_v1.5_3D_Book_Fold_Source.zip
+      - name: Verify project source
         run: test -f Shri_Ramayan_Android/settings.gradle.kts
       - name: Build debug APK
         working-directory: Shri_Ramayan_Android
