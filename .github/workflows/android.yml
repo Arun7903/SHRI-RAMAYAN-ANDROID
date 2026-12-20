@@ -43,6 +43,18 @@ jobs:
           gradle-version: '8.9'
       - name: Extract project source
         run: unzip -o Shri_Ramayan_Android_v1.5_3D_Book_Fold_Source.zip
+      - name: Fix 3D page transition Kotlin reference
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Shri_Ramayan_Android/app/src/main/java/com/divya/shri_ramayan/MainActivity.kt")
+          s = p.read_text()
+          old = "state == targetState"
+          new = "state == transition.targetState"
+          if old not in s:
+              raise SystemExit("Could not find 3D page transition targetState expression")
+          p.write_text(s.replace(old, new, 1))
+          PY
       - name: Apply expanded Hindi Ramayana stories
         run: |
           APP_SRC="Shri_Ramayan_Android/app/src/main/java/com/divya/shri_ramayan"
