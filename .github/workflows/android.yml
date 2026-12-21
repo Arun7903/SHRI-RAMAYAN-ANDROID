@@ -68,10 +68,12 @@ jobs:
           p = Path("Shri_Ramayan_Android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
           import re
-          s, n = re.subn(r'android:icon="@[^"]+"', 'android:icon="@mipmap/ic_launcher"', s, count=1)
-          if n == 0:
-              raise SystemExit("Could not find android:icon in AndroidManifest.xml")
+          s = re.sub(r'android:icon="@[^"]+"', 'android:icon="@mipmap/ic_launcher"', s, count=1)
           s = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+          if 'android:icon=' not in s:
+              s = re.sub(r'<application\\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+          if 'android:icon=' not in s:
+              raise SystemExit("Could not add launcher icon attributes to application tag")
           p.write_text(s)
           PY
       - name: Handle Android system back navigation
