@@ -50,9 +50,9 @@ jobs:
           p = Path("Shri_Ramayan_Android/app/src/main/java/com/divya/shri_ramayan/MainActivity.kt")
           s = p.read_text()
           if "import androidx.activity.compose.BackHandler" not in s:
-              s = s.replace("import androidx.activity.ComponentActivity\\n", "import androidx.activity.ComponentActivity\\nimport androidx.activity.compose.BackHandler\\n", 1)
+              s = s.replace("import androidx.activity.ComponentActivity\n", "import androidx.activity.ComponentActivity\nimport androidx.activity.compose.BackHandler\n", 1)
           marker = "    var saved by remember { mutableStateOf(setOf<String>()) }"
-          handler = marker + "\\n\\n    BackHandler(enabled = selectedEpisode != null || selectedKanda != null) {\\n        if (selectedEpisode != null) selectedEpisode = null\\n        else if (selectedKanda != null) selectedKanda = null\\n    }"
+          handler = marker + "\n\n    BackHandler(enabled = selectedEpisode != null || selectedKanda != null) {\n        if (selectedEpisode != null) selectedEpisode = null\n        else if (selectedKanda != null) selectedKanda = null\n    }"
           if "BackHandler(enabled = selectedEpisode != null || selectedKanda != null)" not in s:
               if marker not in s:
                   raise SystemExit("Could not find RamayanApp navigation state marker")
