@@ -43,6 +43,22 @@ jobs:
           gradle-version: '8.9'
       - name: Extract project source
         run: unzip -o Shri_Ramayan_Android_v1.7_Chapter_Images_Integrated_Source.zip
+      - name: Apply Shri Ramayan launcher icon
+        run: |
+          base64 -d assets/ramayan_launcher_icon.jpg.base64 > /tmp/ramayan_icon.jpg
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          source = Image.open("/tmp/ramayan_icon.jpg").convert("RGB")
+          app = Path("Shri_Ramayan_Android/app/src/main/res")
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              out = app / folder
+              out.mkdir(parents=True, exist_ok=True)
+              icon = source.resize((size,size), Image.Resampling.LANCZOS)
+              icon.save(out / "ic_launcher.png", "PNG", optimize=True)
+              icon.save(out / "ic_launcher_round.png", "PNG", optimize=True)
+          PY
       - name: Handle Android system back navigation
         run: |
           python3 - <<'PY'
