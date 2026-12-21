@@ -43,6 +43,22 @@ jobs:
           gradle-version: '8.9'
       - name: Extract project source
         run: unzip -o Shri_Ramayan_Android_v1.7_Chapter_Images_Integrated_Source.zip
+      - name: Handle Android system back navigation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Shri_Ramayan_Android/app/src/main/java/com/divya/shri_ramayan/MainActivity.kt")
+          s = p.read_text()
+          if "import androidx.activity.compose.BackHandler" not in s:
+              s = s.replace("import androidx.activity.ComponentActivity\\n", "import androidx.activity.ComponentActivity\\nimport androidx.activity.compose.BackHandler\\n", 1)
+          marker = "    var saved by remember { mutableStateOf(setOf<String>()) }"
+          handler = marker + "\\n\\n    BackHandler(enabled = selectedEpisode != null || selectedKanda != null) {\\n        if (selectedEpisode != null) selectedEpisode = null\\n        else if (selectedKanda != null) selectedKanda = null\\n    }"
+          if "BackHandler(enabled = selectedEpisode != null || selectedKanda != null)" not in s:
+              if marker not in s:
+                  raise SystemExit("Could not find RamayanApp navigation state marker")
+              s = s.replace(marker, handler, 1)
+          p.write_text(s)
+          PY
       - name: Fix 3D page transition Kotlin reference
         run: |
           python3 - <<'PY'
