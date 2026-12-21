@@ -42,7 +42,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Extract project source
-        run: unzip -o Shri_Ramayan_Android_v1.5_3D_Book_Fold_Source.zip
+        run: unzip -o Shri_Ramayan_Android_v1.7_Chapter_Images_Integrated_Source.zip
       - name: Fix 3D page transition Kotlin reference
         run: |
           python3 - <<'PY'
