@@ -59,6 +59,21 @@ jobs:
               icon.save(out / "ic_launcher.png", "PNG", optimize=True)
               icon.save(out / "ic_launcher_round.png", "PNG", optimize=True)
           PY
+          # Remove adaptive-icon XML overrides so Android uses the newly generated launcher PNGs.
+          rm -f Shri_Ramayan_Android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f Shri_Ramayan_Android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          # Ensure the manifest points to the generated launcher icon resources.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Shri_Ramayan_Android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          import re
+          s, n = re.subn(r'android:icon="@[^"]+"', 'android:icon="@mipmap/ic_launcher"', s, count=1)
+          if n == 0:
+              raise SystemExit("Could not find android:icon in AndroidManifest.xml")
+          s = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+          p.write_text(s)
+          PY
       - name: Handle Android system back navigation
         run: |
           python3 - <<'PY'
